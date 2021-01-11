@@ -5,7 +5,11 @@ Currently these are the existing explanations, more in the future:
 
 ## Endpoints
 [Insert Endpoint](https://github.com/Thatguy553/MangaWebsiteProject/wiki/Chapters:-Insert-Endpoint)
+
 [Update Endpoint](https://github.com/Thatguy553/MangaWebsiteProject/wiki/Chapters:-Update-Endpoint)
+
 [Search Endpoint](https://github.com/Thatguy553/MangaWebsiteProject/wiki/Chapters:-Search-Endpoint)
+
 [SearchSingle Endpoint](https://github.com/Thatguy553/MangaWebsiteProject/wiki/Chapters:-searchSingle-Endpoint)
+
 [Pages Endpoint](https://github.com/Thatguy553/MangaWebsiteProject/wiki/Chapters:-Pages-Endpoint)
