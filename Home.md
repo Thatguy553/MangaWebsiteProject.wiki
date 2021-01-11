@@ -1,0 +1,1 @@
+Gonna be writing explanations for each API endpoints, this page will be useless till I figure out Githubs wiki.
