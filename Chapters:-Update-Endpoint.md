@@ -1,5 +1,5 @@
 ```php
-$header = getallheaders();
+$header = getallheaders(); # Restricts access to the API should the api-key be missing.
 if (!$header['api-key']) {
     print_r(["ERROR" => "ACCESS DENIED"]);
     exit;
