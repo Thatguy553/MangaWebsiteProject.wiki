@@ -99,3 +99,79 @@ public function insert()
     }
 ```
 For this function, there is notes in the code itself for what does what.
+
+
+## Update
+```php
+public function update()
+    {
+        $query = "UPDATE " . $this->table . " SET Title = :title, ChNum = :chnum WHERE UID = :uid";
+        $stmt = $this->conn->prepare($query);
+
+        // Sanitization
+        $this->UID = htmlspecialchars(strip_tags($this->UID));
+        $this->ChNum = htmlspecialchars(strip_tags($this->ChNum));
+        $this->Title = htmlspecialchars(strip_tags($this->Title));
+
+        // Bind
+        $stmt->bindParam(":uid", $this->UID);
+        $stmt->bindParam(":chnum", $this->ChNum);
+        $stmt->bindParam(":title", $this->Title);
+
+        if ($stmt->execute()) {
+            return true;
+        }
+        return false;
+    }
+```
+Simple update function, Sanitizes the received data and updates the chapters number and title. Should it be unable to update these for any reason it will return false, the endpoint handles everything else.
+
+## Delete
+```php
+public function delete()
+    {
+        $query = "DELETE FROM " . $this->table . " WHERE UID = ?"; // The actually delete query
+        $qFolder = "SELECT * FROM series WHERE UID = ?"; // The query to get the folder of the chapter being deleted
+        $stmt = $this->conn->prepare($query);
+        $FolderStmt = $this->conn->prepare($qFolder);
+
+        // Sanitization of the variables, although dont really need to sanitize the folder variable as its being assigned from the database.
+        $this->UID = htmlspecialchars(strip_tags($this->UID));
+        $this->Folder = htmlspecialchars(strip_tags($this->Folder));
+
+        // Bind's the parameters according to the SQL
+        $stmt->bindParam(1, $this->UID);
+        $FolderStmt->bindParam(1, $this->Series);
+
+        if ($FolderStmt->execute()) { // Runs the SQL to get the folder of the chapter being deleted
+            if ($rows = $FolderStmt->fetch(PDO::FETCH_ASSOC)) { // Turns the results of the previous if stmt into an associative array.
+                $files = glob(__DIR__ . "/../series/" . $rows['Folder'] . "/" . $this->Folder . "/*.*"); // Grabs everything from the directory pulled from the database.
+
+                // Loops through every file/image in the folder and deletes it
+                foreach ($files as $file) { 
+                    if (is_file($file))
+                    {
+                        unlink($file);
+                    }
+                }
+                if (file_exists(__DIR__ . "/../series/" . $rows['Folder'] . "/" . $this->Folder)) { // Checks to see if the folder for the chapter actually exists
+                    if (rmdir(__DIR__ . "/../series/" . $rows['Folder'] . "/" . $this->Folder)) { // Removes the folder for the chapter
+                        if ($stmt->execute()) { // Runs the DELETE SQL query
+                            return true;
+                        }
+                    }
+                } else {
+                    if ($stmt->execute()) { // Runs the DELETE SQL query if the folder doesnt exist.
+                        return true;
+                    }
+                }
+            } else {
+                print_r("rows found nothing"); // Error Message should the SQL come back false, the UID matched no chapters.
+            }
+        }
+
+        return false;
+    }
+```
+**Again, notes inside the function explain everything.**
+
