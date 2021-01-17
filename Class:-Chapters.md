@@ -227,6 +227,6 @@ public function pageArr()
         array_push($arr, $this->Folder, $this->ExistingFolder);
         return $arr;
     }
-``
+```
 This function scandirs a directory using a path created with the provided data. This data is then pushed into another array along with the chapter and series folders for use in the endpoint and client side.
 
