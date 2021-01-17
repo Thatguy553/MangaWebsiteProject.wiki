@@ -175,3 +175,58 @@ public function delete()
 ```
 **Again, notes inside the function explain everything.**
 
+## searchList
+```php
+public function searchList()
+    {
+        $query = "SELECT * FROM " . $this->table . " WHERE series = ?";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(1, $this->UID);
+        $stmt->execute();
+        return $stmt;
+    }
+```
+Grabs all chapters according the the series UID provided. Returns the array for the endpoint to handle.
+
+## searchSingle
+```php
+public function searchSingle()
+    {
+        $query = "SELECT * FROM " . $this->table . " WHERE ChNum = :chnum AND series = :series";
+
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":chnum", $this->ChNum);
+        $stmt->bindParam(":series", $this->Series);
+        $stmt->execute();
+        //return $stmt;
+
+        if ($rows = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $this->UID = $rows['UID'];
+            $this->ChNum = $rows['ChNum'];
+            $this->Series = $rows['series'];
+            $this->Title = $rows['Title'];
+            $this->Pages = $rows['Pages'];
+            $this->Folder = $rows['Folder'];
+            $this->ExistingFolder = $rows['seriesFolder'];
+        }
+    }
+```
+Searches the database according to the chapter number, and series UID provided, assigns the returned data to variables and allows for use of those variables in the endpoint.
+
+## pageArr
+```php
+public function pageArr()
+    {
+        // Sanitization
+        $this->Folder = htmlspecialchars(strip_tags($this->Folder));
+        $this->ExistingFolder = htmlspecialchars(strip_tags($this->ExistingFolder));
+
+        $arr = scandir(__DIR__ . "/../series/" . $this->ExistingFolder . "/" . $this->Folder . "/");
+
+        array_push($arr, $this->Folder, $this->ExistingFolder);
+        return $arr;
+    }
+``
+This function scandirs a directory using a path created with the provided data. This data is then pushed into another array along with the chapter and series folders for use in the endpoint and client side.
+
